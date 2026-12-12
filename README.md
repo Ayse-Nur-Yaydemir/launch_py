@@ -1,64 +1,84 @@
-İki Kaplumbağa Launch Dosyası (launch_py)
+# İki Kaplumbağa Launch Dosyası (`launch_py`)
 
-Bu proje, Ubuntu 22.04 ve ROS 2 Humble ortamında gerçekleştirilen iki kaplumbağayı aynı anda çalıştırma ödevini kapsamaktadır.
+Bu proje, **Ubuntu 22.04** ve **ROS 2 Humble** üzerinde geliştirilen `launch_py` paketi kapsamında hazırlanmış **İki Kaplumbağa Launch Dosyası** ödevini içerir. Amaç, tek bir launch dosyası (`iki_kaplumbaga.launch.py`) aracılığıyla iki ayrı `turtlesim_node` simülatörünü ve her biri için `daire_param` hareket düğümünü `kt1` ve `kt2` isim alanları (`namespace`) altında birbirine karışmadan başlatmak, hız parametrelerini komut satırı argümanlarıyla (`hiz1`, `hiz2`) veya bonus olarak YAML dosyasından (`use_yaml:=true`) yönetmektir.
 
-Projenin amacı, tek bir launch dosyası kullanarak iki ayrı TurtleSim simülatörünü başlatmak ve her kaplumbağanın birbirinden bağımsız hareket etmesini sağlamaktır. Bunun için kt1 ve kt2 isim alanları (namespace) kullanılmıştır.
+---
 
-Projenin Özellikleri
+## Ödevin Kapsamı ve Mimari Yaklaşım
 
-İki ayrı TurtleSim simülatörü aynı anda çalıştırılır.
+- **İki Ayrı Simülatör (`kt1` ve `kt2`):** `turtlesim` paketindeki `turtlesim_node` düğümü `/kt1` ve `/kt2` isim alanları altında ayrı pencereler ve ayrı topic ağaçlarıyla başlatılır.
+- **Bağıl Topic ve İzolasyon:** `daire_param` düğümü, kendi isim alanının altındaki bağıl `turtle1/cmd_vel` topic'ine `geometry_msgs/msg/Twist` mesajları yayınlar. Böylece `/kt1` düğümleri yalnızca `/kt1/turtle1/cmd_vel` üzerinden `/kt1/sim` düğümüne, `/kt2` düğümleri de yalnızca `/kt2/turtle1/cmd_vel` üzerinden `/kt2/sim` düğümüne bağlanır; isim alanları arasında çapraz bağlantı oluşmaz.
+- **Komut Satırı Argümanları (`hiz1`, `hiz2`):** Launch dosyasında tanımlanan `hiz1` ve `hiz2` argümanları sayesinde iki kaplumbağanın doğrusal hızları (`linear_x`) terminalden bağımsız olarak verilebilir.
+- **Bonus — YAML Parametre Okuma (`use_yaml:=true`):** `config/iki_kaplumbaga.yaml` dosyasında tanımlanan parametreler `use_yaml:=true` argümanı verildiğinde düğümlere aktarılır.
 
-Her simülatör farklı bir namespace altında başlatılır.
+---
 
-Her kaplumbağa için ayrı daire_param düğümü oluşturulur.
+## Simülasyon Görüntüsü
 
-Kaplumbağaların doğrusal hızları hiz1 ve hiz2 parametreleriyle ayarlanabilir.
+Komut satırı argümanları (`hiz1`, `hiz2`) ile çalıştırma:
 
-Bonus olarak hız ve hareket parametreleri YAML dosyasından okunabilir.
+```bash
+ros2 launch launch_py iki_kaplumbaga.launch.py hiz1:=1.2 hiz2:=2.2
+```
 
-Namespace kullanımı sayesinde iki kaplumbağanın topic bağlantıları birbirinden bağımsızdır.
+Bu görüntüde iki ayrı `turtlesim_node` penceresi ve `daire_param` hareket düğümlerinin terminal çıktıları görülmektedir. `/kt1` ve `/kt2` isim alanlarındaki kaplumbağalar kendi simülatörlerinde dairesel hareket gerçekleştirmektedir.
 
 ![İki Kaplumbağa Simülasyonu](calisma.png)
-Simülasyon Çıktısı
 
-İki kaplumbağa aşağıdaki komut kullanılarak farklı hız değerleriyle başlatılmıştır:
+---
 
-ros2 launch launch_py iki_kaplumbaga.launch.py hiz1:=2.0 hiz2:=3.0
+## Düğüm ve Topic Grafiği (`rqt_graph`)
 
-Çalıştırma sonucunda iki ayrı TurtleSim penceresi açılır. Her iki kaplumbağa kendi simülatöründe dairesel hareket gerçekleştirir.
+Launch dosyası çalışırken düğüm ve topic bağlantılarını incelemek için `rqt_graph` aracı kullanılır.
 
-
-
-Düğüm ve Topic Grafiği
-
-Projedeki düğüm ve topic bağlantılarını incelemek için rqt_graph aracı kullanılmıştır.
-
-![Düğüm ve Topic Grafiği](rqt_graph1.png)
+```bash
 rqt_graph
+```
 
-Oluşturulan grafikte /kt1 ve /kt2 isim alanları altında çalışan düğümler ve topic bağlantıları görülmektedir. Her kaplumbağa kendi simülatörüne ait cmd_vel topic'i üzerinden hareket komutlarını alır. Böylece iki simülatör arasında bağlantı karışıklığı oluşmaz.
+Aşağıdaki grafikte `/kt1` ve `/kt2` isim alanlarının birbirinden bağımsız olduğu görülmektedir. `/kt1/daire_param_1` düğümü yalnızca `/kt1/turtle1/cmd_vel` üzerinden `/kt1/sim` düğümüne, `/kt2/daire_param_2` düğümü ise yalnızca `/kt2/turtle1/cmd_vel` üzerinden `/kt2/sim` düğümüne bağlanmaktadır. Böylece iki isim alanı arasında çapraz bağlantı oluşmamaktadır.
 
+![Düğüm ve Topic Bağlantı Grafiği](rqt_graph1.png)
 
+---
 
-Kurulum ve Derleme
+## Kurulum, Derleme ve Kaynaklama
 
-Öncelikle ROS 2 Humble ortamı kaynaklanır ve çalışma alanına geçilir.
+ROS 2 Humble ortamını ve çalışma alanını (`~/ros2_ws`) hazırladıktan sonra paketi derleyip `install/setup.bash` dosyasını kaynaklamak gerekir:
 
+```bash
 source /opt/ros/humble/setup.bash
 cd ~/ros2_ws
 colcon build --packages-select launch_py
 source install/setup.bash
+```
 
-Çalıştırma
+---
 
-1. Hız parametreleriyle çalıştırma:
+## Çalıştırma Komutları
 
-ros2 launch launch_py iki_kaplumbaga.launch.py hiz1:=2.0 hiz2:=3.0
+### 1. Komut Satırı Argümanlarıyla (`hiz1` ve `hiz2`) Çalıştırma
 
-2. YAML dosyasıyla çalıştırma (Bonus):
+İki kaplumbağayı komut satırından verilen hız argümanlarıyla başlatmak için:
 
+```bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch launch_py iki_kaplumbaga.launch.py hiz1:=1.2 hiz2:=2.2
+```
+
+### 2. Bonus — Parametreleri YAML Dosyasından Okuyarak Çalıştırma
+
+`config/iki_kaplumbaga.yaml` dosyasında tanımlanan hız ve açısal hız parametrelerini kullanarak başlatmak için:
+
+```bash
+source ~/ros2_ws/install/setup.bash
 ros2 launch launch_py iki_kaplumbaga.launch.py use_yaml:=true
+```
 
-3. Düğüm ve topic grafiğini görüntüleme:
+### 3. `rqt_graph` ile Düğüm ve Topic Bağlantılarını İnceleme
 
+Launch dosyası çalışırken yeni bir terminal açıp düğümler ve topic'ler arasındaki bağlantıyı görselleştirmek için:
+
+```bash
+source ~/ros2_ws/install/setup.bash
 rqt_graph
+```
