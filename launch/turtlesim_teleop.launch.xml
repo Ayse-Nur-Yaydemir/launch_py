@@ -1,0 +1,9 @@
+<launch>
+  <node pkg="turtlesim"
+        exec="turtlesim_node"
+        name="akif"/>
+  <node pkg="turtlesim"
+        exec="turtle_teleop_key"
+        name="durdu"
+        launch-prefix="xterm -e"/>
+</launch>

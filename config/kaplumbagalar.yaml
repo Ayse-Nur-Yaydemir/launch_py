@@ -1,0 +1,6 @@
+daire_param:
+  ros__parameters:
+    kt1_linear_x: 1.0
+    kt1_angular_z: 0.5
+    kt2_linear_x: 1.5
+    kt2_angular_z: 0.8

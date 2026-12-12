@@ -1,0 +1,4 @@
+daire_param:
+  ros__parameters:
+    linear_x: 1.8
+    angular_z: 0.8
